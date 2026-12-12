@@ -206,7 +206,7 @@ int decodeUnsignedInteger32(bitstream_t* stream, uint32_t* uint32) {
 		 * least significant
 		 * bits of the octet by the current multiplier and add the result to
 		 * the current value */
-		*uint32 += (uint32_t)((b & 127) << mShift);
+		*uint32 += ((uint32_t)(b & 127)) << mShift;
 		/* 3. Multiply the multiplier by 128 */
 		mShift += 7;
 		/* 4. If the most significant bit of the octet was 1, go back to step 1 */
@@ -650,16 +650,16 @@ int decodeInteger32(bitstream_t* stream, int32_t* int32) {
 	int errn = decodeBoolean(stream, &b);
 
 	if (errn == 0) {
-		/* INT16_MIN		-2147483648 */
-		/* INT16_MAX		 2147483647 */
+		/* INT32_MIN		-2147483648 */
+		/* INT32_MAX		 2147483647 */
 		if (b) {
 			/* For negative values, the Unsigned Integer holds the
 			 * magnitude of the value minus 1 */
 			errn = decodeUnsignedInteger32(stream, &uint32);
 			if (errn == 0) {
 				/* INT32_MIN (-2147483647 - 1) */
-				if ((uint32-1) < 2147483647) {
-					*int32 = (-(int32_t)(uint32 + 1));
+				if (uint32 <= INT32_MAX) {
+					*int32 = -(int32_t)uint32 - 1;
 				} else {
 					errn = EXI_ERROR_INTEGER_OVERFLOW;
 				}
@@ -699,8 +699,8 @@ int decodeInteger64(bitstream_t* stream, int64_t* int64) {
 			errn = decodeUnsignedInteger64(stream, &uint64);
 			if (errn == 0) {
 				/* INT64_MIN (-9223372036854775807LL - 1)*/
-				if ((uint64-1) < 9223372036854775807LL) {
-					*int64 = (-(int64_t)(uint64 + 1));
+				if (uint64 <= INT64_MAX) {
+					*int64 = -(int64_t)uint64 - 1;
 				} else {
 					errn = EXI_ERROR_INTEGER_OVERFLOW;
 				}

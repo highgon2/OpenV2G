@@ -320,7 +320,7 @@ int encodeInteger16(bitstream_t* stream, int16_t n) {
 		errn = encodeBoolean(stream, 1);
 		/* For negative values, the Unsigned Integer holds the
 		 * magnitude of the value minus 1 */
-		n = (int16_t)((-n) - 1);
+		n = (int16_t)(-(n + 1));
 	} else {
 		errn = encodeBoolean(stream, 0);
 	}
@@ -345,7 +345,7 @@ int encodeInteger32(bitstream_t* stream, int32_t n) {
 		errn = encodeBoolean(stream, 1);
 		/* For negative values, the Unsigned Integer holds the
 		 * magnitude of the value minus 1 */
-		n = (-n) - 1;
+		n = -(n + 1);
 	} else {
 		errn = encodeBoolean(stream, 0);
 	}
@@ -368,7 +368,7 @@ int encodeInteger64(bitstream_t* stream, int64_t n) {
 		errn = encodeBoolean(stream, 1);
 		/* For negative values, the Unsigned Integer holds the
 		 * magnitude of the value minus 1 */
-		n = (-n) - 1;
+		n = -(n + 1);
 	} else {
 		errn = encodeBoolean(stream, 0);
 	}
