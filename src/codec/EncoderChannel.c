@@ -232,41 +232,39 @@ void _shiftRight7(uint8_t* buf, int len) {
  * store the integer's value.
  */
 int encodeUnsignedIntegerBig(bitstream_t* stream, size_t size, uint8_t* data, size_t len) {
-	int errn = 0;
-	int i;
-	int lenM1 = len - 1;
-	const int MAX_BIGINT_ARRAY = 25;
-	uint8_t lastEncode = 0;
-	uint8_t bytesToShift[MAX_BIGINT_ARRAY]; /* MAXIMUM */
-	size_t bitsToEncode = len * 8;
+	/* Keep the existing 24-octet input limit and the extra shift byte. */
+	uint8_t bytesToShift[25] = {0};
 
-	if(MAX_BIGINT_ARRAY <= len) {
-		return -1;
+	if (len > size || len >= sizeof(bytesToShift) || (len != 0 && data == NULL)) {
+		return EXI_ERROR_OUT_OF_BOUNDS;
 	}
 
-	/* init */
-	for(i=0; i<MAX_BIGINT_ARRAY; i++) {
-		bytesToShift[i] = 0;
+	while (len != 0 && *data == 0) {
+		++data;
+		--len;
+	}
+	if (len == 0) {
+		return encode(stream, 0);
 	}
 
-	/* copy bytes first in same order for shifting */
-	for(i=0; i < len; i++) {
+	size_t bitsToEncode = (len - 1) * 8;
+	for (uint8_t first = data[0]; first != 0; first >>= 1) {
+		++bitsToEncode;
+	}
+	for (size_t i = 0; i < len; ++i) {
 		bytesToShift[i] = data[i];
 	}
 
-	while(bitsToEncode > 7) {
-		lastEncode = bytesToShift[lenM1];
-		lastEncode = lastEncode | 128;
-		errn = encode(stream, lastEncode);
-		_shiftRight7(bytesToShift, len);
+	while (bitsToEncode > 7) {
+		int errn = encode(stream, bytesToShift[len - 1] | 0x80);
+		if (errn != 0) {
+			return errn;
+		}
+		_shiftRight7(bytesToShift, (int)len);
 		bitsToEncode -= 7;
 	}
 
-	if (errn == 0) {
-		errn = encode(stream, bytesToShift[lenM1]);
-	}
-
-	return errn;
+	return encode(stream, bytesToShift[len - 1]);
 }
 
 int encodeInteger(bitstream_t* stream, exi_integer_t* iv) {

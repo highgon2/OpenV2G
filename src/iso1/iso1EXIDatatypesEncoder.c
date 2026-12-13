@@ -1812,6 +1812,10 @@ static int encode_iso1SignedInfoType(bitstream_t* stream, struct iso1SignedInfoT
 	int grammarID = 62;
 	int done = 0;
 	
+	if (iso1SignedInfoType->Reference.arrayLen > iso1SignedInfoType_Reference_ARRAY_SIZE) {
+		return EXI_ERROR_OUT_OF_BOUNDS;
+	}
+
 	unsigned int iso1SignedInfoType_Reference_currArrayIndex = 0;
 	
 	while(!done) {
